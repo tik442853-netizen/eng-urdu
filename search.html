@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Search Dictionary</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            min-height: 100vh;
+            padding: 20px;
+            padding-top: 40px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 25px;
+            gap: 15px;
+        }
+        
+        .back-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .back-btn svg {
+            width: 24px;
+            height: 24px;
+            fill: white;
+        }
+        
+        h1 {
+            color: white;
+            font-size: 28px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            flex: 1;
+        }
+        
+        .search-container {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .search-box {
+            display: flex;
+            gap: 10px;
+        }
+        
+        #searchInput {
+            flex: 1;
+            padding: 16px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s;
+            outline: none;
+        }
+        
+        #searchInput:focus {
+            border-color: #6a11cb;
+            box-shadow: 0 0 0 3px rgba(106, 17, 203, 0.1);
+        }
+        
+        #searchBtn {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            border: none;
+            padding: 0 25px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        #searchBtn:active {
+            transform: scale(0.95);
+        }
+        
+        .results-container {
+            display: none;
+        }
+        
+        .results-header {
+            color: white;
+            margin-bottom: 15px;
+            font-size: 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        #resultsCount {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+        
+        .results-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .result-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            animation: fadeIn 0.3s ease-out;
+            border-left: 5px solid #6a11cb;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .word-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+        
+        .word {
+            font-size: 22px;
+            font-weight: 700;
+            color: #333;
+        }
+        
+        .type {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .meaning {
+            color: #555;
+            font-size: 16px;
+            line-height: 1.5;
+            margin-bottom: 12px;
+        }
+        
+        .example {
+            background: #f8f9fa;
+            padding: 12px 16px;
+            border-radius: 10px;
+            border-left: 3px solid #2575fc;
+            font-size: 14px;
+            color: #444;
+            font-style: italic;
+        }
+        
+        .no-results {
+            background: white;
+            border-radius: 16px;
+            padding: 40px 20px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            display: none;
+        }
+        
+        .no-results h3 {
+            color: #666;
+            margin-bottom: 10px;
+            font-size: 20px;
+        }
+        
+        .no-results p {
+            color: #888;
+            font-size: 15px;
+        }
+        
+        .initial-state {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 16px;
+            padding: 40px 20px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            margin-top: 20px;
+        }
+        
+        .initial-state h3 {
+            color: #6a11cb;
+            margin-bottom: 15px;
+            font-size: 22px;
+        }
+        
+        .initial-state p {
+            color: #666;
+            font-size: 16px;
+            line-height: 1.5;
+            max-width: 500px;
+            margin: 0 auto 20px;
+        }
+        
+        .hint {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            color: #888;
+            font-size: 14px;
+            margin-top: 20px;
+        }
+        
+        @media (max-width: 480px) {
+            body {
+                padding: 15px;
+                padding-top: 30px;
+            }
+            
+            h1 {
+                font-size: 24px;
+            }
+            
+            #searchInput {
+                padding: 14px;
+            }
+            
+            .result-card {
+                padding: 16px;
+            }
+            
+            .word {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <button class="back-btn" onclick="goBack()">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                    <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/>
+                </svg>
+            </button>
+            <h1>Search Dictionary</h1>
+        </div>
+        
+        <div class="search-container">
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Search for words or programming terms..." autocomplete="off">
+                <button id="searchBtn">Search</button>
+            </div>
+        </div>
+        
+        <div class="results-header" id="resultsHeader">
+            <span>Search Results</span>
+            <span id="resultsCount">0 found</span>
+        </div>
+        
+        <div class="results-container" id="resultsContainer">
+            <div class="results-list" id="resultsList"></div>
+        </div>
+        
+        <div class="no-results" id="noResults">
+            <h3>No Results Found</h3>
+            <p>Try searching for different words or programming terms</p>
+        </div>
+        
+        <div class="initial-state" id="initialState">
+            <h3>📚 Dictionary & Programming Search</h3>
+            <p>Search for English words with Urdu meanings or programming terms with explanations. All data is available offline.</p>
+            <div class="hint">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="#6a11cb">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+                </svg>
+                <span>Try: "hello", "array", "variable", "book"</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample dictionary data (English to Urdu)
+        const dictionaryData = [
+            {
+                word: "hello",
+                urdu: "ہیلو",
+                meaning: "A greeting or expression of goodwill",
+                example: "She said hello to her neighbor.",
+                type: "word"
+            },
+            {
+                word: "book",
+                urdu: "کتاب",
+                meaning: "A written or printed work consisting of pages",
+                example: "I am reading an interesting book.",
+                type: "word"
+            },
+            {
+                word: "computer",
+                urdu: "کمپیوٹر",
+                meaning: "An electronic device for storing and processing data",
+                example: "He works on his computer all day.",
+                type: "word"
+            },
+            {
+                word: "water",
+                urdu: "پانی",
+                meaning: "A transparent, tasteless liquid essential for life",
+                example: "Plants need water to grow.",
+                type: "word"
+            },
+            {
+                word: "friend",
+                urdu: "دوست",
+                meaning: "A person whom one knows and has a bond of mutual affection",
+                example: "My best friend lives next door.",
+                type: "word"
+            },
+            {
+                word: "knowledge",
+                urdu: "علم",
+                meaning: "Information, understanding, or skill",
+                example: "Education increases knowledge.",
+                type: "word"
+            },
+            {
+                word: "time",
+                urdu: "وقت",
+                meaning: "The indefinite continued progress of existence",
+                example: "Time waits for no one.",
+                type: "word"
+            },
+            {
+                word: "home",
+                urdu: "گھر",
+                meaning: "The place where one lives permanently",
+                example: "They returned home after the trip.",
+                type: "word"
+            }
+        ];
+
+        // Sample programming terms data
+        const programmingData = [
+            {
+                word: "variable",
+                urdu: "متغیر",
+                meaning: "A named storage location in memory that holds data which can be changed during program execution",
+                example: "let count = 10; // 'count' is a variable",
+                type: "programming"
+            },
+            {
+                word: "function",
+                urdu: "فنکشن",
+                meaning: "A block of code designed to perform a particular task",
+                example: "function add(a, b) { return a + b; }",
+                type: "programming"
+            },
+            {
+                word: "array",
+                urdu: "سرنی",
+                meaning: "A data structure consisting of a collection of elements",
+                example: "const fruits = ['apple', 'banana', 'orange'];",
+                type: "programming"
+            },
+            {
+                word: "loop",
+                urdu: "لوپ",
+                meaning: "A programming structure that repeats a sequence of instructions",
+                example: "for(let i = 0; i < 5; i++) { console.log(i); }",
+                type: "programming"
+            },
+            {
+                word: "algorithm",
+                urdu: "الگورتھم",
+                meaning: "A step-by-step procedure for solving a problem",
+                example: "Binary search is an efficient algorithm for finding items.",
+                type: "programming"
+            },
+            {
+                word: "database",
+                urdu: "ڈیٹا بیس",
+                meaning: "An organized collection of structured information",
+                example: "MySQL and MongoDB are popular databases.",
+                type: "programming"
+            },
+            {
+                word: "object",
+                urdu: "آبجیکٹ",
+                meaning: "An instance of a class containing data and methods",
+                example: "const person = { name: 'John', age: 30 };",
+                type: "programming"
+            },
+            {
+                word: "syntax",
+                urdu: "سینٹیکس",
+                meaning: "The set of rules that define the structure of a language",
+                example: "JavaScript syntax requires semicolons at line ends.",
+                type: "programming"
+            }
+        ];
+
+        // Combine all data
+        const allData = [...dictionaryData, ...programmingData];
+
+        // DOM elements
+        const searchInput = document.getElementById('searchInput');
+        const searchBtn = document.getElementById('searchBtn');
+        const resultsContainer = document.getElementById('resultsContainer');
+        const resultsList = document.getElementById('resultsList');
+        const noResults = document.getElementById('noResults');
+        const initialState = document.getElementById('initialState');
+        const resultsHeader = document.getElementById('resultsHeader');
+        const resultsCount = document.getElementById('resultsCount');
+
+        // Search function
+        function performSearch() {
+            const query = searchInput.value.trim().toLowerCase();
+            
+            if (query === '') {
+                resultsContainer.style.display = 'none';
+                noResults.style.display = 'none';
+                initialState.style.display = 'block';
+                resultsHeader.style.display = 'none';
+                return;
+            }
+            
+            // Filter data based on query
+            const filteredResults = allData.filter(item => 
+                item.word.toLowerCase().includes(query) || 
+                item.urdu.toLowerCase().includes(query) ||
+                item.meaning.toLowerCase().includes(query)
+            );
+            
+            // Display results
+            displayResults(filteredResults, query);
+        }
+
+        // Display results function
+        function displayResults(results, query) {
+            resultsList.innerHTML = '';
+            
+            if (results.length > 0) {
+                resultsContainer.style.display = 'block';
+                noResults.style.display = 'none';
+                initialState.style.display = 'none';
+                resultsHeader.style.display = 'flex';
+                resultsCount.textContent = `${results.length} found`;
+                
+                results.forEach(item => {
+                    const resultCard = document.createElement('div');
+                    resultCard.className = 'result-card';
+                    
+                    // Highlight matching text
+                    const highlightedWord = highlightText(item.word, query);
+                    const highlightedUrdu = highlightText(item.urdu, query);
+                    const highlightedMeaning = highlightText(item.meaning, query);
+                    
+                    resultCard.innerHTML = `
+                        <div class="word-row">
+                            <div>
+                                <div class="word">${highlightedWord}</div>
+                                <div class="meaning" style="color: #6a11cb; font-size: 14px; margin-top: 2px;">${highlightedUrdu}</div>
+                            </div>
+                            <div class="type">${item.type === 'programming' ? 'Programming' : 'Dictionary'}</div>
+                        </div>
+                        <div class="meaning">${highlightedMeaning}</div>
+                        <div class="example">${item.example}</div>
+                    `;
+                    
+                    resultsList.appendChild(resultCard);
+                });
+            } else {
+                resultsContainer.style.display = 'none';
+                noResults.style.display = 'block';
+                initialState.style.display = 'none';
+                resultsHeader.style.display = 'flex';
+                resultsCount.textContent = '0 found';
+            }
+        }
+
+        // Highlight matching text
+        function highlightText(text, query) {
+            if (!query) return text;
+            
+            const regex = new RegExp(`(${query})`, 'gi');
+            return text.replace(regex, '<mark style="background-color: #fff176; padding: 1px 3px; border-radius: 3px;">$1</mark>');
+        }
+
+        // Go back function
+        function goBack() {
+            // In a real WebView, this would navigate back
+            // For demo purposes, we'll clear search and show initial state
+            searchInput.value = '';
+            resultsContainer.style.display = 'none';
+            noResults.style.display = 'none';
+            initialState.style.display = 'block';
+            resultsHeader.style.display = 'none';
+        }
+
+        // Event listeners
+        searchBtn.addEventListener('click', performSearch);
+        searchInput.addEventListener('keyup', (event) => {
+            if (event.key === 'Enter') {
+                performSearch();
+            }
+        });
+
+        // Initialize with some popular terms displayed
+        window.addEventListener('DOMContentLoaded', () => {
+            // Show initial state
+            resultsContainer.style.display = 'none';
+            noResults.style.display = 'none';
+            resultsHeader.style.display = 'none';
+            
+            // Focus on search input
+            searchInput.focus();
+        });
+
+        // Add input event for real-time search (optional)
+        let searchTimeout;
+        searchInput.addEventListener('input', () => {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(performSearch, 300);
+        });
+    </script>
+</body>
+</html>

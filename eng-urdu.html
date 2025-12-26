@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#6a11cb">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Search Dictionary</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        
+        :root {
+            --primary-gradient: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            --secondary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --accent-color: #00d4ff;
+            --shadow-large: 0 20px 60px rgba(0, 0, 0, 0.3);
+            --shadow-medium: 0 10px 40px rgba(0, 0, 0, 0.2);
+            --shadow-small: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', system-ui, sans-serif;
+            background: var(--primary-gradient);
+            background-attachment: fixed;
+            color: #333;
+            overflow-x: hidden;
+            height: 100vh;
+            width: 100vw;
+            position: fixed;
+            overscroll-behavior: none;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        /* Animated Background */
+        .animated-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+        
+        .bg-particle {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: float 15s infinite linear;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(100px, 100px) rotate(90deg); }
+            50% { transform: translate(50px, 200px) rotate(180deg); }
+            75% { transform: translate(-100px, 100px) rotate(270deg); }
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            padding-top: max(40px, env(safe-area-inset-top));
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            animation: slideIn 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 30px;
+            gap: 15px;
+            animation: fadeInDown 0.6s 0.2s both;
+        }
+        
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .back-btn {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            width: 50px;
+            height: 50px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: var(--shadow-small);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .back-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--primary-gradient);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .back-btn:hover::before, .back-btn:active::before {
+            opacity: 1;
+        }
+        
+        .back-btn svg {
+            width: 24px;
+            height: 24px;
+            fill: white;
+            position: relative;
+            z-index: 1;
+            transition: transform 0.3s;
+        }
+        
+        .back-btn:active svg {
+            transform: translateX(-3px);
+        }
+        
+        .back-btn:active {
+            transform: scale(0.95);
+        }
+        
+        .app-title {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        h1 {
+            color: white;
+            font-size: 32px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            text-shadow: 0 2px 20px rgba(0, 0, 0, 0.3);
+            background: linear-gradient(to right, #ffffff, #f0f0f0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: titleGlow 3s infinite alternate;
+        }
+        
+        @keyframes titleGlow {
+            0% { text-shadow: 0 2px 20px rgba(255, 255, 255, 0.2); }
+            100% { text-shadow: 0 2px 40px rgba(255, 255, 255, 0.4); }
+        }
+        
+        /* Enhanced Search Container */
+        .search-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 25px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow-large);
+            animation: scaleIn 0.6s 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        @keyframes scaleIn {
+            0% { opacity: 0; transform: scale(0.9); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        
+        .search-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #00d4ff, #6a11cb, #2575fc);
+            animation: borderFlow 3s infinite linear;
+        }
+        
+        @keyframes borderFlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .search-box {
+            display: flex;
+            gap: 15px;
+            position: relative;
+        }
+        
+        #searchInput {
+            flex: 1;
+            padding: 20px 25px;
+            border: 2px solid transparent;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 18px;
+            font-size: 18px;
+            font-weight: 500;
+            color: #333;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            outline: none;
+            box-shadow: var(--shadow-medium);
+            backdrop-filter: blur(10px);
+        }
+        
+        #searchInput:focus {
+            border-color: var(--accent-color);
+            background: white;
+            transform: translateY(-2px);
+            box-shadow: 0 20px 50px rgba(106, 17, 203, 0.3);
+        }
+        
+        #searchInput::placeholder {
+            color: #999;
+            font-weight: 400;
+        }
+        
+        #searchBtn {
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            padding: 0 35px;
+            border-radius: 18px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: var(--shadow-medium);
+            position: relative;
+            overflow: hidden;
+            min-width: 120px;
+        }
+        
+        #searchBtn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.7s;
+        }
+        
+        #searchBtn:hover::before {
+            left: 100%;
+        }
+        
+        #searchBtn:active {
+            transform: scale(0.95) translateY(2px);
+            box-shadow: 0 5px 20px rgba(106, 17, 203, 0.4);
+        }
+        
+        .search-icon {
+            display: none;
+        }
+        
+        /* Results Area */
+        .results-area {
+            flex: 1;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            animation: fadeIn 0.8s 0.6s both;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .results-header {
+            color: white;
+            margin-bottom: 20px;
+            font-size: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 10px;
+        }
+        
+        #resultsCount {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-size: 15px;
+            font-weight: 600;
+            animation: countPulse 2s infinite;
+        }
+        
+        @keyframes countPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .results-container {
+            flex: 1;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding-right: 5px;
+        }
+        
+        .results-container::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .results-container::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+        
+        .results-container::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+        }
+        
+        .results-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            padding-bottom: 20px;
+        }
+        
+        .result-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 22px;
+            padding: 25px;
+            box-shadow: var(--shadow-medium);
+            animation: cardAppear 0.5s cubic-bezier(0.23, 1, 0.32, 1) both;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            position: relative;
+            overflow: hidden;
+            transform-origin: center top;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        @keyframes cardAppear {
+            0% { opacity: 0; transform: translateY(30px) scale(0.95); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        
+        .result-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.25);
+        }
+        
+        .result-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--primary-gradient);
+            animation: borderFlow 3s infinite linear;
+        }
+        
+        .word-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+            position: relative;
+        }
+        
+        .word {
+            font-size: 28px;
+            font-weight: 800;
+            color: #222;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #6a11cb, #2575fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .type {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 6px 20px;
+            border-radius: 25px;
+            font-size: 13px;
+            font-weight: 700;
+            box-shadow: 0 4px 15px rgba(106, 17, 203, 0.3);
+            animation: typeGlow 2s infinite alternate;
+        }
+        
+        @keyframes typeGlow {
+            0% { box-shadow: 0 4px 15px rgba(106, 17, 203, 0.3); }
+            100% { box-shadow: 0 4px 25px rgba(106, 17, 203, 0.5); }
+        }
+        
+        .urdu-text {
+            color: #6a11cb;
+            font-size: 20px;
+            font-weight: 600;
+            margin: 8px 0 15px;
+            font-family: 'Noto Sans Arabic', 'Segoe UI', sans-serif;
+        }
+        
+        .meaning {
+            color: #444;
+            font-size: 17px;
+            line-height: 1.6;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+        
+        .example {
+            background: linear-gradient(135deg, rgba(106, 17, 203, 0.05), rgba(37, 117, 252, 0.05));
+            padding: 18px;
+            border-radius: 16px;
+            border-left: 4px solid var(--accent-color);
+            font-size: 15px;
+            color: #555;
+            font-style: italic;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .example::before {
+            content: '"';
+            position: absolute;
+            top: -15px;
+            left: 10px;
+            font-size: 60px;
+            color: rgba(106, 17, 203, 0.1);
+            font-family: serif;
+        }
+        
+        /* No Results & Initial State */
+        .no-results, .initial-state {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 25px;
+            padding: 60px 30px;
+            text-align: center;
+            box-shadow: var(--shadow-medium);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            animation: scaleIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        
+        .no-results h3, .initial-state h3 {
+            color: #222;
+            margin-bottom: 20px;
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #6a11cb, #2575fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .no-results p, .initial-state p {
+            color: #666;
+            font-size: 17px;
+            line-height: 1.6;
+            max-width: 500px;
+            margin: 0 auto 30px;
+        }
+        
+        .hint {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(106, 17, 203, 0.1);
+            padding: 15px 25px;
+            border-radius: 20px;
+            color: #6a11cb;
+            font-size: 15px;
+            font-weight: 500;
+            animation: hintFloat 3s infinite ease-in-out;
+        }
+        
+        @keyframes hintFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+        
+        .hint svg {
+            width: 20px;
+            height: 20px;
+            fill: #6a11cb;
+        }
+        
+        /* Recent Searches */
+        .recent-searches {
+            margin-top: 25px;
+            animation: fadeIn 0.8s 0.8s both;
+        }
+        
+        .recent-title {
+            color: white;
+            font-size: 18px;
+            margin-bottom: 15px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .recent-list {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        
+        .recent-chip {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            color: white;
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .recent-chip:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateY(-2px);
+        }
+        
+        .recent-chip:active {
+            transform: scale(0.95);
+        }
+        
+        /* Loading Animation */
+        .loader {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+        
+        .loader-circle {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            animation: spin 1s infinite linear;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+                padding-top: max(30px, env(safe-area-inset-top));
+            }
+            
+            h1 {
+                font-size: 28px;
+            }
+            
+            .search-container {
+                padding: 20px;
+            }
+            
+            #searchInput {
+                padding: 18px 20px;
+                font-size: 16px;
+            }
+            
+            #searchBtn {
+                padding: 0 25px;
+                min-width: 100px;
+            }
+            
+            .result-card {
+                padding: 20px;
+            }
+            
+            .word {
+                font-size: 24px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .search-box {
+                flex-direction: column;
+            }
+            
+            #searchBtn {
+                width: 100%;
+                padding: 18px;
+            }
+            
+            .header {
+                margin-bottom: 25px;
+            }
+            
+            h1 {
+                font-size: 24px;
+            }
+            
+            .recent-list {
+                justify-content: center;
+            }
+        }
+        
+        /* Dark Mode Support */
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --primary-gradient: linear-gradient(135deg, #8a2be2 0%, #4169e1 100%);
+            }
+            
+            .result-card, .no-results, .initial-state {
+                background: rgba(30, 30, 40, 0.95);
+                color: #e0e0e0;
+            }
+            
+            .meaning {
+                color: #ccc;
+            }
+            
+            .example {
+                background: linear-gradient(135deg, rgba(138, 43, 226, 0.1), rgba(65, 105, 225, 0.1));
+                color: #ddd;
+            }
+            
+            #searchInput {
+                background: rgba(40, 40, 50, 0.95);
+                color: #fff;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="animated-bg" id="animatedBg"></div>
+    
+    <div class="container">
+        <div class="header">
+            <button class="back-btn" onclick="goBack()" aria-label="Go back">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                    <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/>
+                </svg>
+            </button>
+            <div class="app-title">
+                <h1>Smart Dictionary</h1>
+            </div>
+        </div>
+        
+        <div class="search-container">
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Search for any word or programming term..." autocomplete="off" spellcheck="true" autocapitalize="none">
+                <button id="searchBtn">Search</button>
+            </div>
+            
+            <div class="recent-searches" id="recentSearches">
+                <div class="recent-title">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="white">
+                        <path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <span>Recent Searches</span>
+                </div>
+                <div class="recent-list" id="recentList"></div>
+            </div>
+        </div>
+        
+        <div class="results-area">
+            <div class="results-header" id="resultsHeader">
+                <span>Search Results</span>
+                <span id="resultsCount">0 found</span>
+            </div>
+            
+            <div class="loader" id="loader">
+                <div class="loader-circle"></div>
+                <div style="color: white; font-weight: 500;">Searching...</div>
+            </div>
+            
+            <div class="results-container" id="resultsContainer">
+                <div class="results-list" id="resultsList"></div>
+            </div>
+            
+            <div class="no-results" id="noResults">
+                <h3>No Results Found</h3>
+                <p>Try searching for different words or programming terms. We'll expand our database soon!</p>
+                <div class="hint">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+                    </svg>
+                    <span>Try: "algorithm", "variable", "hello", "database"</span>
+                </div>
+            </div>
+            
+            <div class="initial-state" id="initialState">
+                <h3>🔍 Smart Dictionary Search</h3>
+                <p>Search for English words with Urdu meanings or programming terms with detailed explanations. All content works completely offline with smooth animations and professional design.</p>
+                <div class="hint">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+                    </svg>
+                    <span>Tip: Try voice search by saying your query</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Enhanced dictionary data with more entries
+        const dictionaryData = [
+            { word: "hello", urdu: "ہیلو", meaning: "A friendly greeting or expression of goodwill when meeting someone", example: "She warmly said hello to her new colleagues.", type: "word" },
+            { word: "book", urdu: "کتاب", meaning: "A written or printed work consisting of pages glued or sewn together along one side", example: "He published his first book last year.", type: "word" },
+            { word: "computer", urdu: "کمپیوٹر", meaning: "An electronic device that processes data according to instructions", example: "Modern computers can perform billions of calculations per second.", type: "word" },
+            { word: "water", urdu: "پانی", meaning: "A transparent, odorless, tasteless liquid essential for most plant and animal life", example: "Clean drinking water is fundamental for health.", type: "word" },
+            { word: "friend", urdu: "دوست", meaning: "A person whom one knows and with whom one has a bond of mutual affection", example: "True friends support each other through difficult times.", type: "word" },
+            { word: "knowledge", urdu: "علم", meaning: "Information, understanding, or skill that you get from experience or education", example: "Scientific knowledge advances human civilization.", type: "word" },
+            { word: "time", urdu: "وقت", meaning: "The indefinite continued progress of existence and events in the past, present, and future", example: "Time management is crucial for productivity.", type: "word" },
+            { word: "home", urdu: "گھر", meaning: "The place where one lives permanently, especially as a member of a family or household", example: "There's no place like home.", type: "word" },
+            { word: "education", urdu: "تعلیم", meaning: "The process of receiving or giving systematic instruction", example: "Quality education is every child's right.", type: "word" },
+            { word: "technology", urdu: "ٹیکنالوجی", meaning: "The application of scientific knowledge for practical purposes", example: "Modern technology has transformed communication.", type: "word" },
+            { word: "innovation", urdu: "اختراع", meaning: "The action or process of innovating, introducing new ideas or methods", example: "Continuous innovation drives business growth.", type: "word" },
+            { word: "success", urdu: "کامیابی", meaning: "The accomplishment of an aim or purpose", example: "Success requires hard work and dedication.", type: "word" }
+        ];
+
+        const programmingData = [
+            { word: "variable", urdu: "متغیر", meaning: "A named storage location in memory that holds data which can be modified during program execution", example: "let username = 'John'; // variable declaration and assignment", type: "programming" },
+            { word: "function", urdu: "فنکشن", meaning: "A reusable block of code designed to perform a specific task when called", example: "function calculateTotal(price, quantity) { return price * quantity; }", type: "programming" },
+            { word: "array", urdu: "سرنی", meaning: "A data structure consisting of a collection of elements, each identified by at least one array index", example: "const colors = ['red', 'green', 'blue'];", type: "programming" },
+            { word: "loop", urdu: "لوپ", meaning: "A programming construct that repeats a block of code while a specified condition is true", example: "for(let i = 0; i < 10; i++) { console.log('Iteration:', i); }", type: "programming" },
+            { word: "algorithm", urdu: "الگورتھم", meaning: "A finite sequence of well-defined instructions for solving a class of problems", example: "Quick sort is an efficient sorting algorithm.", type: "programming" },
+            { word: "database", urdu: "ڈیٹا بیس", meaning: "An organized collection of structured information stored electronically", example: "We use PostgreSQL as our primary database system.", type: "programming" },
+            { word: "object", urdu: "آبجیکٹ", meaning: "An instance of a class containing data in fields and methods", example: "const car = { brand: 'Toyota', model: 'Camry', year: 2023 };", type: "programming" },
+            { word: "syntax", urdu: "سینٹیکس", meaning: "The set of rules that defines the combinations of symbols that are considered correctly structured", example: "Python syntax uses indentation instead of braces.", type: "programming" },
+            { word: "framework", urdu: "فریم ورک", meaning: "A platform for developing software applications with reusable code", example: "React is a popular JavaScript framework for building user interfaces.", type: "programming" },
+            { word: "API", urdu: "ای پی آئی", meaning: "Application Programming Interface - a set of rules for building and interacting with software", example: "The REST API allows different systems to communicate.", type: "programming" },
+            { word: "debugging", urdu: "ڈیبگنگ", meaning: "The process of finding and resolving defects or problems within a computer program", example: "Effective debugging requires systematic problem-solving skills.", type: "programming" },
+            { word: "responsive", urdu: "ریسپانسیو", meaning: "Web design approach that makes web pages render well on various devices and window sizes", example: "Modern websites must be responsive for mobile users.", type: "programming" }
+        ];
+
+        const allData = [...dictionaryData, ...programmingData];
+        const searchInput = document.getElementById('searchInput');
+        const searchBtn = document.getElementById('searchBtn');
+        const resultsContainer = document.getElementById('resultsContainer');
+        const resultsList = document.getElementById('resultsList');
+        const noResults = document.getElementById('noResults');
+        const initialState = document.getElementById('initialState');
+        const resultsHeader = document.getElementById('resultsHeader');
+        const resultsCount = document.getElementById('resultsCount');
+        const loader = document.getElementById('loader');
+        const recentList = document.getElementById('recentList');
+        const recentSearches = document.getElementById('recentSearches');
+        const animatedBg = document.getElementById('animatedBg');
+
+        // Create animated background particles
+        function createBackgroundParticles() {
+            const colors = ['rgba(255,255,255,0.1)', 'rgba(255,255,255,0.05)', 'rgba(255,255,255,0.08)'];
+            for (let i = 0; i < 15; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'bg-particle';
+                particle.style.width = `${Math.random() * 100 + 50}px`;
+                particle.style.height = particle.style.width;
+                particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+                particle.style.left = `${Math.random() * 100}%`;
+                particle.style.top = `${Math.random() * 100}%`;
+                particle.style.animationDuration = `${Math.random() * 20 + 10}s`;
+                particle.style.animationDelay = `${Math.random() * 5}s`;
+                animatedBg.appendChild(particle);
+            }
+        }
+
+        // Recent searches functionality
+        let recentSearchesList = JSON.parse(localStorage.getItem('recentSearches')) || [];
+        
+        function updateRecentSearches(query) {
+            if (!query.trim()) return;
+            
+            // Remove if already exists
+            recentSearchesList = recentSearchesList.filter(item => item.toLowerCase() !== query.toLowerCase());
+            
+            // Add to beginning
+            recentSearchesList.unshift(query);
+            
+            // Keep only last 5
+            if (recentSearchesList.length > 5) {
+                recentSearchesList = recentSearchesList.slice(0, 5);
+            }
+            
+            localStorage.setItem('recentSearches', JSON.stringify(recentSearchesList));
+            displayRecentSearches();
+        }
+        
+        function displayRecentSearches() {
+            recentList.innerHTML = '';
+            
+            if (recentSearchesList.length === 0) {
+                recentSearches.style.display = 'none';
+                return;
+            }
+            
+            recentSearches.style.display = 'block';
+            recentSearchesList.forEach(search => {
+                const chip = document.createElement('div');
+                chip.className = 'recent-chip';
+                chip.textContent = search;
+                chip.addEventListener('click', () => {
+                    searchInput.value = search;
+                    performSearch();
+                });
+                recentList.appendChild(chip);
+            });
+        }
+
+        // Enhanced search with animation
+        async function performSearch() {
+            const query = searchInput.value.trim().toLowerCase();
+            
+            if (query === '') {
+                resetUI();
+                return;
+            }
+            
+            // Show loader
+            loader.style.display = 'block';
+            resultsContainer.style.display = 'none';
+            noResults.style.display = 'none';
+            initialState.style.display = 'none';
+            resultsHeader.style.display = 'flex';
+            
+            // Simulate search delay for animation
+            await new Promise(resolve => setTimeout(resolve, 300));
+            
+            const filteredResults = allData.filter(item => 
+                item.word.toLowerCase().includes(query) || 
+                item.urdu.toLowerCase().includes(query) ||
+                item.meaning.toLowerCase().includes(query) ||
+                item.type.toLowerCase().includes(query)
+            );
+            
+            // Update recent searches
+            updateRecentSearches(query);
+            
+            // Hide loader
+            loader.style.display = 'none';
+            
+            displayResults(filteredResults, query);
+        }
+
+        function displayResults(results, query) {
+            resultsList.innerHTML = '';
+            
+            if (results.length > 0) {
+                resultsContainer.style.display = 'block';
+                noResults.style.display = 'none';
+                resultsCount.textContent = `${results.length} result${results.length > 1 ? 's' : ''} found`;
+                resultsCount.style.background = 'rgba(0, 212, 255, 0.2)';
+                
+                results.forEach((item, index) => {
+                    const resultCard = document.createElement('div');
+                    resultCard.className = 'result-card';
+                    resultCard.style.animationDelay = `${index * 0.1}s`;
+                    
+                    const highlightedWord = highlightText(item.word, query);
+                    const highlightedUrdu = highlightText(item.urdu, query);
+                    const highlightedMeaning = highlightText(item.meaning, query);
+                    
+                    resultCard.innerHTML = `
+                        <div class="word-row">
+                            <div>
+                                <div class="word">${highlightedWord}</div>
+                                <div class="urdu-text">${highlightedUrdu}</div>
+                            </div>
+                            <div class="type">${item.type === 'programming' ? '💻 Programming' : '📚 Dictionary'}</div>
+                        </div>
+                        <div class="meaning">${highlightedMeaning}</div>
+                        <div class="example">${item.example}</div>
+                    `;
+                    
+                    resultsList.appendChild(resultCard);
+                });
+            } else {
+                resultsContainer.style.display = 'none';
+                noResults.style.display = 'block';
+                resultsCount.textContent = '0 found';
+                resultsCount.style.background = 'rgba(255, 87, 87, 0.2)';
+            }
+        }
+
+        function highlightText(text, query) {
+            if (!query) return text;
+            
+            const regex = new RegExp(`(${query})`, 'gi');
+            return text.replace(regex, '<mark style="background: linear-gradient(120deg, #fff176 0%, #ffd54f 100%); padding: 2px 6px; border-radius: 4px; font-weight: 700;">$1</mark>');
+        }
+
+        function resetUI() {
+            resultsContainer.style.display = 'none';
+            noResults.style.display = 'none';
+            initialState.style.display = 'block';
+            resultsHeader.style.display = 'none';
+            loader.style.display = 'none';
+        }
+
+        function goBack() {
+            if (searchInput.value.trim() !== '') {
+                searchInput.value = '';
+                resetUI();
+                searchInput.focus();
+            } else {
+                // In WebView, this would navigate to previous page
+                window.history.back();
+            }
+        }
+
+        // Voice search functionality
+        function initVoiceSearch() {
+            if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                const recognition = new SpeechRecognition();
+                
+                recognition.continuous = false;
+                recognition.interimResults = false;
+                recognition.lang = 'en-US';
+                
+                recognition.onresult = (event) => {
+                    const transcript = event.results[0][0].transcript;
+                    searchInput.value = transcript;
+                    performSearch();
+                };
+                
+                // Add voice button functionality
+                const voiceBtn = document.createElement('button');
+                voiceBtn.innerHTML = '🎤';
+                voiceBtn.style.cssText = `
+                    position: absolute;
+                    right: 140px;
+                    top: 50%;
+                    transform: translateY(-50%);
+                    background: transparent;
+                    border: none;
+                    font-size: 24px;
+                    cursor: pointer;
+                    padding: 10px;
+                    opacity: 0.7;
+                    transition: all 0.3s;
+                `;
+                
+                voiceBtn.addEventListener('click', () => {
+                    recognition.start();
+                    voiceBtn.style.transform = 'translateY(-50%) scale(1.2)';
+                    voiceBtn.style.opacity = '1';
+                    
+                    setTimeout(() => {
+                        voiceBtn.style.transform = 'translateY(-50%) scale(1)';
+                        voiceBtn.style.opacity = '0.7';
+                    }, 1000);
+                });
+                
+                document.querySelector('.search-box').appendChild(voiceBtn);
+            }
+        }
+
+        // Initialize
+        window.addEventListener('DOMContentLoaded', () => {
+            createBackgroundParticles();
+            resetUI();
+            displayRecentSearches();
+            initVoiceSearch();
+            
+            // Focus with animation
+            setTimeout(() => {
+                searchInput.focus();
+                searchInput.style.transform = 'scale(1.02)';
+                setTimeout(() => {
+                    searchInput.style.transform = 'scale(1)';
+                }, 300);
+            }, 500);
+            
+            // Add input animation
+            searchInput.addEventListener('input', () => {
+                clearTimeout(window.searchTimeout);
+                window.searchTimeout = setTimeout(performSearch, 400);
+            });
+        });
+
+        // Event listeners
+        searchBtn.addEventListener('click', performSearch);
+        searchInput.addEventListener('keyup', (event) => {
+            if (event.key === 'Enter') {
+                performSearch();
+            }
+        });
+
+        // Add haptic feedback simulation
+        function simulateHaptic() {
+            if (navigator.vibrate) {
+                navigator.vibrate(50);
+            }
+        }
+
+        searchBtn.addEventListener('click', simulateHaptic);
+        document.querySelectorAll('.recent-chip').forEach(chip => {
+            chip.addEventListener('click', simulateHaptic);
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (event) => {
+            if (event.ctrlKey && event.key === 'k') {
+                event.preventDefault();
+                searchInput.focus();
+            }
+            if (event.key === 'Escape') {
+                searchInput.value = '';
+                resetUI();
+            }
+        });
+
+        // PWA-like install prompt
+        window.addEventListener('beforeinstallprompt', (e) => {
+            // Could add install button in future
+            console.log('PWA install available');
+        });
+
+        // Offline support
+        window.addEventListener('offline', () => {
+            const offlineBadge = document.createElement('div');
+            offlineBadge.textContent = 'Offline Mode';
+            offlineBadge.style.cssText = `
+                position: fixed;
+                top: 10px;
+                right: 10px;
+                background: #ff4757;
+                color: white;
+                padding: 8px 16px;
+                border-radius: 20px;
+                font-size: 12px;
+                font-weight: bold;
+                z-index: 9999;
+                animation: slideIn 0.3s;
+            `;
+            document.body.appendChild(offlineBadge);
+            
+            setTimeout(() => {
+                offlineBadge.remove();
+            }, 3000);
+        });
+
+        // Service Worker registration for true offline support
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js').catch(err => {
+                    console.log('ServiceWorker registration failed: ', err);
+                });
+            });
+        }
+    </script>
+</body>
+</html>

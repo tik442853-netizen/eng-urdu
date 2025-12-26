@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Offline Dictionary App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen-Sans, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            overflow-x: hidden;
+            height: 100vh;
+            width: 100vw;
+            position: fixed;
+        }
+        
+        /* SPLASH SCREEN */
+        #splashScreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 0.8s ease-out, visibility 0.8s;
+        }
+        
+        .splash-content {
+            text-align: center;
+            transform: scale(0.9);
+            animation: scaleIn 1.5s ease-out forwards;
+        }
+        
+        .app-name {
+            font-size: 2.8rem;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 20px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            position: relative;
+            padding: 10px 0;
+        }
+        
+        .app-name::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 25%;
+            width: 50%;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, #ffd700, transparent);
+            border-radius: 2px;
+            animation: shine 2.5s infinite;
+        }
+        
+        .tagline {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 300;
+            letter-spacing: 1px;
+            opacity: 0;
+            animation: fadeInUp 1s ease-out 0.8s forwards;
+        }
+        
+        /* MAIN CONTENT */
+        #mainContent {
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.8s ease, visibility 0.8s;
+            padding: 20px;
+            height: 100%;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        .header {
+            text-align: center;
+            padding: 40px 20px 30px;
+            color: white;
+        }
+        
+        .main-title {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .subtitle {
+            font-size: 1rem;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 300;
+        }
+        
+        .dictionary-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 0 10px 40px;
+        }
+        
+        .dictionary-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px 25px;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15), 0 3px 10px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            min-height: 160px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .dictionary-card:active {
+            transform: scale(0.98);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1), 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+        
+        .card-icon {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            display: block;
+            transition: transform 0.3s ease;
+        }
+        
+        .dictionary-card:hover .card-icon {
+            transform: scale(1.1);
+        }
+        
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+        
+        .card-desc {
+            font-size: 0.95rem;
+            color: #7f8c8d;
+            line-height: 1.5;
+        }
+        
+        .english-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+        }
+        
+        .programming-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+        }
+        
+        .english-card .card-title {
+            color: #2c3e50;
+        }
+        
+        .programming-card .card-title {
+            color: #2c3e50;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 25px 20px;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: auto;
+            background: rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(5px);
+        }
+        
+        .footer-tags {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+        
+        .tag {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        
+        /* ANIMATIONS */
+        @keyframes scaleIn {
+            0% {
+                transform: scale(0.9);
+                opacity: 0;
+            }
+            60% {
+                transform: scale(1.05);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+        
+        @keyframes shine {
+            0%, 100% {
+                opacity: 0.3;
+                transform: translateX(-100%);
+            }
+            50% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateX(100%);
+            }
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes glow {
+            0%, 100% {
+                text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+            }
+            50% {
+                text-shadow: 0 0 20px rgba(255, 255, 255, 0.7), 0 0 30px rgba(255, 255, 255, 0.4);
+            }
+        }
+        
+        /* MEDIA QUERIES */
+        @media (max-width: 480px) {
+            .app-name {
+                font-size: 2.2rem;
+            }
+            
+            .main-title {
+                font-size: 1.8rem;
+            }
+            
+            .dictionary-card {
+                padding: 25px 20px;
+                min-height: 140px;
+            }
+            
+            .card-title {
+                font-size: 1.3rem;
+            }
+        }
+        
+        @media (max-height: 700px) {
+            .header {
+                padding: 30px 20px 20px;
+            }
+            
+            .dictionary-card {
+                padding: 20px;
+                min-height: 130px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Splash Screen -->
+    <div id="splashScreen">
+        <div class="splash-content">
+            <h1 class="app-name" style="animation: scaleIn 1.5s ease-out forwards, glow 2s ease-in-out infinite;">Offline Dictionary App</h1>
+            <p class="tagline">Knowledge at your fingertips</p>
+        </div>
+    </div>
+    
+    <!-- Main Content -->
+    <div id="mainContent">
+        <div class="header">
+            <h1 class="main-title">Offline Dictionary</h1>
+            <p class="subtitle">Access knowledge anywhere, anytime</p>
+        </div>
+        
+        <div class="dictionary-grid">
+            <a href="eng-urdu.html" class="dictionary-card english-card">
+                <span class="card-icon">🌐</span>
+                <h2 class="card-title">English → Urdu Dictionary</h2>
+                <p class="card-desc">Comprehensive dictionary with pronunciation, examples, and offline access</p>
+            </a>
+            
+            <a href="programming.html" class="dictionary-card programming-card">
+                <span class="card-icon">💻</span>
+                <h2 class="card-title">Programming Dictionary</h2>
+                <p class="card-desc">Technical terms, concepts, and definitions for developers</p>
+            </a>
+        </div>
+        
+        <div class="footer">
+            <p>All content available offline</p>
+            <div class="footer-tags">
+                <span class="tag">Offline</span>
+                <span class="tag">AI Generated</span>
+                <span class="tag">Beginner Friendly</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Splash screen control
+        document.addEventListener('DOMContentLoaded', function() {
+            const splashScreen = document.getElementById('splashScreen');
+            const mainContent = document.getElementById('mainContent');
+            
+            // Add glow animation to app name
+            const appName = document.querySelector('.app-name');
+            setTimeout(() => {
+                appName.style.animation = 'scaleIn 1.5s ease-out forwards, glow 2s ease-in-out infinite';
+            }, 100);
+            
+            // After 2.5 seconds, transition to main content
+            setTimeout(() => {
+                splashScreen.style.opacity = '0';
+                splashScreen.style.visibility = 'hidden';
+                
+                // Show main content with fade in
+                setTimeout(() => {
+                    mainContent.style.opacity = '1';
+                    mainContent.style.visibility = 'visible';
+                }, 300);
+            }, 2500);
+            
+            // Touch feedback for cards
+            const cards = document.querySelectorAll('.dictionary-card');
+            cards.forEach(card => {
+                card.addEventListener('touchstart', function() {
+                    this.style.transform = 'scale(0.98)';
+                });
+                
+                card.addEventListener('touchend', function() {
+                    setTimeout(() => {
+                        this.style.transform = '';
+                    }, 150);
+                });
+                
+                // Prevent context menu on long press
+                card.addEventListener('contextmenu', function(e) {
+                    e.preventDefault();
+                    return false;
+                });
+            });
+            
+            // Handle offline status
+            function updateOnlineStatus() {
+                const offlineTag = document.querySelector('.tag');
+                if (!navigator.onLine) {
+                    if (offlineTag) {
+                        offlineTag.textContent = 'Offline Mode';
+                        offlineTag.style.background = 'rgba(255, 87, 87, 0.2)';
+                    }
+                }
+            }
+            
+            // Check if running in WebView (simplified detection)
+            function isWebView() {
+                return /(Android.*wv|iPhone.*wv)/.test(navigator.userAgent) || 
+                       window.navigator.standalone;
+            }
+            
+            if (isWebView()) {
+                // WebView specific optimizations
+                document.body.style.webkitUserSelect = 'none';
+                document.body.style.webkitTouchCallout = 'none';
+            }
+            
+            window.addEventListener('online', updateOnlineStatus);
+            window.addEventListener('offline', updateOnlineStatus);
+            updateOnlineStatus();
+            
+            // Simple offline cache reminder
+            if ('serviceWorker' in navigator && !navigator.onLine) {
+                console.log('App is running offline');
+            }
+        });
+        
+        // Prevent zoom on double tap
+        let lastTouchEnd = 0;
+        document.addEventListener('touchend', function(event) {
+            const now = (new Date()).getTime();
+            if (now - lastTouchEnd <= 300) {
+                event.preventDefault();
+            }
+            lastTouchEnd = now;
+        }, false);
+        
+        // Disable pull-to-refresh
+        document.body.addEventListener('touchmove', function(e) {
+            if (e.scale !== 1) { 
+                e.preventDefault(); 
+            }
+        }, { passive: false });
+    </script>
+</body>
+</html>
